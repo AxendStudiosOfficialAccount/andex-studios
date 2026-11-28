@@ -147,6 +147,16 @@ const total = cart.reduce(
 
   return (
     <div className="site">
+      <div className="aquarium-life" aria-hidden="true">
+        <span className="aero-fish fish-one"><i /></span>
+        <span className="aero-fish fish-two"><i /></span>
+        <span className="aero-fish fish-three"><i /></span>
+        <span className="aero-fish fish-four"><i /></span>
+        <span className="aero-bubble bubble-one" />
+        <span className="aero-bubble bubble-two" />
+        <span className="aero-bubble bubble-three" />
+        <span className="aero-bubble bubble-four" />
+      </div>
       <div className="announcement">INTRODUCING THE ANDEX STUDIO COLLECTION — SHOP THE DROP</div>
 
       <header className="header">
