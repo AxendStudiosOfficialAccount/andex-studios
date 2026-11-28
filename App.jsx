@@ -1,7 +1,8 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
-import Checkout from './.vscode/Checkout.jsx'
+import Checkout from './.vscode/Checkout.jsx';
+import V1Arena from './V1Arena.jsx';
 
 
 
@@ -81,12 +82,34 @@ function App() {
   const [cart, setCart] = useState([]);
   const [cartOpen,setCartOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [arenaOpen, setArenaOpen] = useState(false);
+  const themeOptions = [
+    { id: 'aero', name: 'Frutiger Aero', icon: '🌊', note: 'Glass · water · fish' },
+    { id: 'jjk', name: 'Jujutsu Kaisen', icon: '紫', note: 'Cursed energy' },
+    { id: 'pokemon', name: 'Pokémon', icon: '⚡', note: 'Electric · playful' },
+    { id: 'jojo', name: "JoJo's", icon: '★', note: 'Bold · dramatic' },
+    { id: 'pastel', name: 'Pastel', icon: '🌸', note: 'Soft · colorful' },
+    { id: 'dark', name: 'Dark Mode', icon: '◐', note: 'Midnight · minimal' },
+    { id: 'ultrakill', name: 'ULTRAKILL', icon: '🔻', note: 'Red · machine' },
+  ];
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('andex-theme') || 'aero'; }
+    catch { return 'aero'; }
+  });
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  useEffect(() => {
+    try { localStorage.setItem('andex-theme', theme); } catch {}
+  }, [theme]);
 
   const filtered = products.filter((product) => {
     const matchesCategory = category === 'All' || product.category === category;
     const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  if (arenaOpen) {
+    return <V1Arena onBack={() => setArenaOpen(false)} />;
+  }
 
   if (checkoutOpen) {
     return (
@@ -146,7 +169,7 @@ const total = cart.reduce(
 
 
   return (
-    <div className="site">
+    <div className={`site theme-${theme}`}>
       <div className="aquarium-life" aria-hidden="true">
         <span className="aero-fish fish-one"><i /></span>
         <span className="aero-fish fish-two"><i /></span>
@@ -157,6 +180,25 @@ const total = cart.reduce(
         <span className="aero-bubble bubble-three" />
         <span className="aero-bubble bubble-four" />
       </div>
+      <div className="theme-dock">
+        <button className="theme-toggle" type="button" onClick={() => setThemeMenuOpen((open) => !open)} aria-expanded={themeMenuOpen} aria-label="Choose website theme">
+          <span className="theme-toggle-icon">✦</span> THEMES <span className="theme-current">{themeOptions.find((item) => item.id === theme)?.name}</span> <span className="theme-chevron">{themeMenuOpen ? '−' : '+'}</span>
+        </button>
+        {themeMenuOpen && (
+          <div className="theme-menu" role="dialog" aria-label="Choose a theme">
+            <div className="theme-menu-heading"><strong>CHOOSE YOUR WORLD</strong><span>7 THEMES</span></div>
+            <div className="theme-options">
+              {themeOptions.map((item) => (
+                <button key={item.id} type="button" className={`theme-option ${theme === item.id ? 'selected' : ''}`} onClick={() => { setTheme(item.id); setThemeMenuOpen(false); }}>
+                  <span className={`theme-swatch swatch-${item.id}`}>{item.icon}</span>
+                  <span className="theme-option-copy"><strong>{item.name}</strong><small>{item.note}</small></span>
+                  <span className="theme-check">{theme === item.id ? '✓' : '›'}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
       <div className="announcement">INTRODUCING THE ANDEX STUDIO COLLECTION — SHOP THE DROP</div>
 
       <header className="header">
@@ -164,6 +206,7 @@ const total = cart.reduce(
         <nav>
           <a href="#shop">Shop</a>
           <a href="#story">Our Story</a>
+          <button className="arena-nav-button" type="button" onClick={() => setArenaOpen(true)}>V1 ARENA ↗</button>
         </nav>
         <button className="cart-link" type="button" onClick={() => setCartOpen(true)}>
           Bag ({cartCount})
@@ -176,7 +219,7 @@ const total = cart.reduce(
             <p className="eyebrow">INDEPENDENT DESIGN STUDIO · EST. 2026</p>
             <h1>MADE TO<br />STAND <em>OUT.</em></h1>
             <p className="hero-text">Everyday essentials. Unexpected graphics. Designed for wherever life takes you.</p>
-            <a className="button dark-button" href="#shop">SHOP THE COLLECTION ↗</a>
+            <div className="hero-actions"><a className="button dark-button" href="#shop">SHOP THE COLLECTION ↗</a><button className="button arena-entry-button" type="button" onClick={() => setArenaOpen(true)}>ENTER V1 ARENA ↗</button></div>
           </div>
           <div className="hero-art">
             <div className="art-circle"></div>
